@@ -1,4 +1,4 @@
-# Лабораторная работа N 1. Loki + Zabbix + Grafana
+# Лабораторная работа N2. Loki + Zabbix + Grafana
 
 Подключим к Nextcloud сбор логов и мониторинг, затем выведем данные в Grafana. Стенд развернём локально на Windows через Docker Desktop и WSL 2.
 
