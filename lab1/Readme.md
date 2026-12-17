@@ -18,7 +18,7 @@ docker compose up -d --build
 
 Все три контейнера (`zoo`, `pg-master`, `pg-slave`) успешно запущены.
 
-![Запуск контейнеров](screenshots\1.png)
+![Запуск контейнеров](screenshots/1.png)
 
 ### Проверка логов и состояния кластера
 
@@ -28,7 +28,7 @@ docker logs --tail 20 zoo
 ```
 Координатор Zookeeper успешно инициализирован и принимает подключения на порту `2181` без ошибок.
 
-![Логи Zookeeper](screenshots\2.png)
+![Логи Zookeeper](screenshots/2.png)
 
 2. **Проверка выбора лидера кластера (`patronictl` и логи Patroni):**
 ```bash
@@ -39,7 +39,7 @@ docker logs --tail 10 pg-master
 * **`postgresql0` (`pg-master`)** — выбран лидером (`Leader`, статус `running`).
 * **`postgresql1` (`pg-slave`)** — подключился в качестве синхронной реплики (`Sync Standby`, статус `streaming`, задержка репликации равна `0`).
 
-![Состояние кластера и логи лидера](screenshots\3.png)
+![Состояние кластера и логи лидера](screenshots/3.png)
 
 ### Ответы на контрольные вопросы (Часть 1)
 
@@ -58,7 +58,7 @@ docker logs --tail 10 pg-master
 * **Мастер (`pg-master`):** `localhost:5433`
 * **Реплика (`pg-slave`):** `localhost:5434`
 
-![Подключение к узлам в pgAdmin](screenshots\4.png)
+![Подключение к узлам в pgAdmin](screenshots/4.png)
 
 1. **Создание таблицы и запись данных на Лидере (`pg-master`):**
 На ведущем узле создана таблица `test_ha` и добавлены тестовые записи:
@@ -69,7 +69,7 @@ INSERT INTO test_ha (info) VALUES ('Запись 1 с мастера'), ('Про
 SELECT * FROM test_ha;
 ```
 
-![Создание таблицы и вставка данных на мастере](screenshots\5.png)
+![Создание таблицы и вставка данных на мастере](screenshots/5.png)
 
 2. **Проверка репликации на ведомом узле (`pg-slave`):**
 При выполнении запроса выборки на реплике подтверждено, что таблица и данные автоматически скопировались с мастера:
@@ -78,7 +78,7 @@ SELECT * FROM test_ha;
 SELECT * FROM test_ha;
 ```
 
-![Чтение реплицированных данных на слейве](screenshots\6.png)
+![Чтение реплицированных данных на слейве](screenshots/6.png)
 
 3. **Проверка режима Read-Only на реплике:**
 Попытка добавить новую запись на ведомом узле завершилась ошибкой `ERROR: cannot execute INSERT in a read-only transaction`, что подтверждает защиту реплики от изменений:
@@ -87,7 +87,7 @@ SELECT * FROM test_ha;
 INSERT INTO test_ha (info) VALUES ('Попытка записи в реплику');
 ```
 
-![Отказ в записи на реплике](screenshots\7.png)
+![Отказ в записи на реплике](screenshots/7.png)
 
 
 ## Часть 3. Настройка балансировки через HAProxy
@@ -112,14 +112,14 @@ docker exec -it pg-master patronictl -c /postgres0.yml list
 ```
 При перезапуске кластер продемонстрировал автоматическое переключение ролей (failover): новым лидером стал узел **`postgresql1` (`pg-slave`)**, а **`postgresql0` (`pg-master`)** перешел в режим синхронной реплики (`Sync Standby`). HAProxy по HTTP-проверке порта `8008` автоматически определил нового лидера (`Layer7 check passed, code: 200`).
 
-![Статус контейнеров, логов HAProxy и переключение лидера](screenshots\8.png)
+![Статус контейнеров, логов HAProxy и переключение лидера](screenshots/8.png)
 
 ### Проверка балансировки и подключения через единую точку входа
 
 1. **Веб-статистика HAProxy (`http://localhost:7000`):**
 В панели мониторинга отображается, что трафик направляется исключительно на активного лидера (`postgresql_pg_slave_5432` — статус `UP`), тогда как реплика исключена из балансировки записи (`DOWN`).
 
-![Веб-статистика HAProxy](screenshots\9.png)
+![Веб-статистика HAProxy](screenshots/9.png)
 
 2. **Подключение через pgAdmin к `postgres_entrypoint` (`localhost:5432`):**
 Выполнено подключение к единой точке входа HAProxy и проведена операция вставки данных. Запрос успешно выполнен, что подтверждает автоматическую маршрутизацию трафика на нового мастера без изменения настроек подключения клиента.
@@ -129,7 +129,7 @@ INSERT INTO test_ha (info) VALUES ('Запись через HAProxy после �
 SELECT * FROM test_ha;
 ```
 
-![Успешная запись через HAProxy в pgAdmin](screenshots\10.png)
+![Успешная запись через HAProxy в pgAdmin](screenshots/10.png)
 
 ---
 
