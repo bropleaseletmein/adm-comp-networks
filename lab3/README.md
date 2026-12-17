@@ -111,14 +111,14 @@ ansible-galaxy init caddy_deploy
 cd caddy_deploy
 ```
 
-![alt text](pictures\6.png)
+![alt text](pictures/6.png)
 
 ## 2.2. Описание задач роли roles/caddy_deploy/tasks/main.yml
 Установка выполняется напрямую через модуль apt. В задачи также добавлены шаги по созданию своей страницы index.html, применению шаблона конфигурации и перезапуску сервиса
 
 Содержимое roles/caddy_deploy/tasks/main.yml:
 
-![alt text](pictures\7.png)
+![alt text](pictures/7.png)
 
 Install caddy — обновляет кэш apt и устанавливает пакет caddy.
 
@@ -153,19 +153,19 @@ ansible-playbook caddy_deploy.yml -K
 При первом запуске задачи установки и копирования файлов внесли изменения (changed).
 В конце выводится PLAY RECAP:
 
-![alt text](pictures\9.png)
+![alt text](pictures/9.png)
 
 Проверяем, что служба Caddy запущена и активна:
 
-![alt text](pictures\10.png)
+![alt text](pictures/10.png)
 
 # Часть 3. Домен и настройка Caddyfile
 
 ## 3.1. Регистрация домена на DuckDNS
 
 Для работы веб-сервера зарегистрирован бесплатный поддомен на сервисе **DuckDNS**:
-![alt text](pictures\16.png)
-![alt text](pictures\11.png)
+![alt text](pictures/16.png)
+![alt text](pictures/11.png)
 
 - **Домен:** `student-lab2.duckdns.org`
 
@@ -197,7 +197,7 @@ log_level — уровень логирования (INFO)
 ## 3.3. Шаблон конфигурации roles/caddy_deploy/templates/Caddyfile.j2
 Создан шаблон Jinja2, использующий переменные из vars/main.yml. В рамках Задания 2а в конфиг добавлен собственный HTTP-заголовок X-Lab-Server, а корень сайта изменён на /var/www/html (где лежит пользовательская страница index.html):
 
-![alt text](pictures\12.png)
+![alt text](pictures/12.png)
 
 Пояснение:
 
@@ -251,7 +251,7 @@ cd ~/ansible
 ansible-playbook caddy_deploy.yml -K
 ```
 
-![alt text](pictures\13.png)
+![alt text](pictures/13.png)
 
 Проверяем итоговый конфигурационный файл на сервере:
 
@@ -259,7 +259,7 @@ ansible-playbook caddy_deploy.yml -K
 cat /etc/caddy/Caddyfile
 ```
 
-![alt text](pictures\14.png)
+![alt text](pictures/14.png)
 
 ## 3.6. Проверка сайта и HTTP-заголовков
 Так как ВМ работает за NAT VirtualBox и используется локальный сертификат (tls internal), проверка выполняется утилитой curl с флагами:
@@ -279,7 +279,7 @@ curl -k --resolve student-lab2.duckdns.org:443:127.0.0.1 https://student-lab2.du
 curl -kI --resolve student-lab2.duckdns.org:443:127.0.0.1 https://student-lab2.duckdns.org
 ```
 
-![alt text](pictures\15.png)
+![alt text](pictures/15.png)
 
 Зарегистрирован домен student-lab2.duckdns.org на DuckDNS, параметры конфигурации Caddy вынесены в переменные роли. Итоговый /etc/caddy/Caddyfile формируется из шаблона Jinja2. В рамках Задания 2а в конфиг добавлен пользовательский заголовок X-Lab-Server, а корень сайта заменён на /var/www/html с собственной страницей index.html. После применения плейбука сервис Caddy перезапущен и корректно отдаёт страницу Hello world from Ansible + Caddy! и заголовок x-lab-server: Ansible-Caddy.
 
